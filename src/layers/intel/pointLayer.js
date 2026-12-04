@@ -13,7 +13,7 @@ const overlaps = (a, b) =>
   a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 
 /** One glowing HUD marker per colour and shape, shared by every layer. */
-function marker(color, shape) {
+export function marker(color, shape) {
   const key = `${shape}:${color}`;
   if (markerCache.has(key)) return markerCache.get(key);
   const canvas = document.createElement('canvas');

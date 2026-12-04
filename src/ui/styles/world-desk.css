@@ -1004,3 +1004,32 @@ body.desk-open::before {
     bottom: 96px;
   }
 }
+
+.intel-card-note {
+  padding: 6px 9px;
+  border-left: 2px solid var(--card-accent);
+  background: rgba(130, 170, 255, 0.06);
+  font-size: 12px !important;
+}
+
+.intel-card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+
+.intel-card-tags > * {
+  padding: 4px 9px;
+  border: 1px solid color-mix(in srgb, var(--cat) 60%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--cat) 12%, transparent);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  text-transform: uppercase;
+}
+
+.intel-card-tags button {
+  cursor: pointer;
+}

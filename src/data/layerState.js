@@ -444,6 +444,11 @@ export const LAYER_STATE_REGISTRY = Object.freeze([
     token: 'v',
     disposition: 'enabled-only',
   }),
+  Object.freeze({
+    id: 'world-theatre',
+    token: 'l',
+    disposition: 'enabled-only',
+  }),
 ]);
 
 export const REGISTERED_LAYER_IDS = Object.freeze(

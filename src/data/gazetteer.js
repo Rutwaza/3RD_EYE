@@ -2,7 +2,7 @@ import {
   AFRICA_COUNTRIES,
   isAfricaCountryCode,
   isEastAfricaCountryCode,
-} from '../../../src/data/africa.js';
+} from './africa.js';
 
 /** iso2|name|lat|lon|comma-separated aliases (cities, demonyms, institutions). */
 const WORLD_ROWS = `

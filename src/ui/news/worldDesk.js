@@ -294,6 +294,13 @@ export class WorldDesk {
     );
   }
 
+  /** Open the desk on a search. Used by voice. */
+  searchFor(term) {
+    this.setOpen(true);
+    this._searchFor(String(term || ''));
+    return { ok: true, search: this.search };
+  }
+
   _searchFor(term) {
     this.search = term;
     $('desk-search').value = term;

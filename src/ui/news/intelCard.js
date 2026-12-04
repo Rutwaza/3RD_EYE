@@ -1,11 +1,120 @@
 import { el, externalLink, safeUrl } from './dom.js';
 import { relativeTime } from './deskModel.js';
 
+const KIND_COLORS = {
+  military: '#ff4d6d',
+  diplomatic: '#a98bff',
+  trade: '#3ee6a8',
+  cyber: '#35d6ff',
+  tech: '#ffd166',
+};
+const TREND = { rising: '▲ RISING', cooling: '▼ COOLING', steady: '• STEADY' };
+
 /** The details of one map record or story, shown over the globe. */
 export class IntelCard {
-  constructor({ root, onFly, onOpenDesk, onRead }) {
+  constructor({ root, onFly, onOpenDesk, onRead, findStory = () => null }) {
     this.root = root;
     this.actions = { onFly, onOpenDesk, onRead };
+    this.findStory = findStory;
+  }
+
+  _storyList(stories) {
+    return el(
+      'ol',
+      { class: 'intel-card-stories' },
+      stories.map((story) =>
+        el(
+          'li',
+          { dataset: { category: story.category } },
+          el('button', {
+            type: 'button',
+            text: story.title,
+            onClick: () => this.showStory(story),
+          }),
+          el('small', {
+            text: `${story.source} · ${relativeTime(story.publishedAt)} · P${story.priority}${story.outlets > 1 ? ` · ${story.outlets} outlets` : ''}`,
+          }),
+        ),
+      ),
+    );
+  }
+
+  /** Two countries in contact, with the coverage that links them. */
+  showRelation(relation) {
+    this._frame(
+      `${relation.kind.toUpperCase()} · ${TREND[relation.trend] || ''} · ${relation.count} STORIES`,
+      `${relation.a.name} ↔ ${relation.b.name}`,
+      KIND_COLORS[relation.kind],
+      [
+        el('p', {
+          class: 'intel-card-note',
+          text: 'Inferred from current headlines that name both countries. It is not a confirmed event.',
+        }),
+        this._storyList(relation.stories),
+        el(
+          'div',
+          { class: 'story-actions' },
+          el('button', {
+            type: 'button',
+            text: relation.a.name.toUpperCase(),
+            onClick: () => this.actions.onFly(relation.a),
+          }),
+          el('button', {
+            type: 'button',
+            text: relation.b.name.toUpperCase(),
+            onClick: () => this.actions.onFly(relation.b),
+          }),
+          el('button', {
+            type: 'button',
+            text: 'WORLD DESK',
+            onClick: () => this.actions.onOpenDesk(),
+          }),
+        ),
+      ],
+    );
+  }
+
+  /** One country: what the press is saying about it now. */
+  showCountry(country, stories, news) {
+    const pairs = (news?.theatre?.relations || []).filter((relation) =>
+      [relation.a.iso2, relation.b.iso2].includes(country.iso2),
+    );
+    const categories = {};
+    for (const story of stories)
+      categories[story.category] = (categories[story.category] || 0) + 1;
+    this._frame(
+      `COUNTRY · ${stories.length} STORIES IN THE LAST DAYS`,
+      country.name,
+      '#ff7a59',
+      [
+        el(
+          'div',
+          { class: 'intel-card-tags' },
+          Object.entries(categories)
+            .sort((a, b) => b[1] - a[1])
+            .map(([category, count]) =>
+              el('span', {
+                dataset: { category },
+                text: `${category} ${count}`,
+              }),
+            ),
+        ),
+        pairs.length &&
+          el(
+            'div',
+            { class: 'intel-card-tags' },
+            pairs.slice(0, 6).map((relation) =>
+              el('button', {
+                type: 'button',
+                style: { '--cat': KIND_COLORS[relation.kind] },
+                text: `↔ ${relation.a.iso2 === country.iso2 ? relation.b.name : relation.a.name} · ${relation.kind}`,
+                onClick: () => this.showRelation(relation),
+              }),
+            ),
+          ),
+        this._storyList(stories.slice(0, 8)),
+      ],
+    );
   }
 
   hide() {
@@ -87,7 +196,11 @@ export class IntelCard {
     ]);
   }
 
-  showStory(story) {
+  showStory(brief) {
+    // Globe pins carry a short form of the story; the desk has the full one.
+    const story = brief.sources
+      ? brief
+      : this.findStory(brief.id) || { ...brief, summary: '', sources: [] };
     this.actions.onRead(story.id);
     this._frame(
       `${story.category.toUpperCase()} · ${story.level.toUpperCase()} · P${story.priority}`,

@@ -4,7 +4,7 @@ import {
   isWithinAfrica,
 } from '../../../src/data/africa.js';
 import { fetchJson, fetchText } from './fetch.js';
-import { countriesInText } from './gazetteer.js';
+import { countriesInText } from '../../../src/data/gazetteer.js';
 import { parseFeed, plainText, safeHttpUrl } from './rss.js';
 
 const [WEST, SOUTH, EAST, NORTH] = AFRICA_BOUNDS;

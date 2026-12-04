@@ -267,7 +267,8 @@
       "src/voice/voiceCost.js",
       "src/voice/actionSchemas.js",
       "server/providers/openai/toolDescriptions.js",
-      "src/sources/rateLimit.js"
+      "src/sources/rateLimit.js",
+      "src/voice/thirdEyeSchemas.js"
     ],
     "external": []
   },
@@ -1725,7 +1726,12 @@
       "src/data/africa.js",
       "src/layers/intel/pointLayer.js",
       "src/layers/intel/index.js",
-      "src/ui/faceRecognitionPanel.js"
+      "src/ui/faceRecognitionPanel.js",
+      "src/ui/news/control.js",
+      "src/voice/thirdEyeSchemas.js",
+      "src/voice/thirdEyeActions.js",
+      "src/ui/lens.js",
+      "src/layers/theatre/index.js"
     ],
     "external": [
       "@mapbox/vector-tile",
@@ -2075,7 +2081,9 @@
       "src/layers/selfDeployedCameras/index.js",
       "src/data/africa.js",
       "src/layers/intel/pointLayer.js",
-      "src/layers/intel/index.js"
+      "src/layers/intel/index.js",
+      "src/ui/lens.js",
+      "src/layers/theatre/index.js"
     ],
     "external": [
       "cesium",
@@ -2282,7 +2290,7 @@
   },
   "voice-action-schemas": {
     "exports": ["./voice/action-schemas"],
-    "modules": ["src/voice/actionSchemas.js"],
+    "modules": ["src/voice/actionSchemas.js", "src/voice/thirdEyeSchemas.js"],
     "external": []
   },
   "voice-session": {

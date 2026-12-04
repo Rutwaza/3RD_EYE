@@ -9,15 +9,28 @@ test('Movement excludes transit and bike share from the panel ordering', () => {
     'utf8',
   );
   const declarations = source.slice(
-    source.indexOf('const PANEL_GROUPS ='),
+    source.indexOf('export const ESSENTIAL_LAYER_IDS'),
     source.indexOf('const PANEL_POSITIONS ='),
   );
   const order = JSON.parse(
-    runInNewContext(`${declarations}\nJSON.stringify(PANEL_ORDER)`),
+    runInNewContext(
+      `${declarations.replaceAll('export ', '')}\nJSON.stringify(PANEL_ORDER)`,
+    ),
   );
   assert.deepEqual(
     order.filter(({ label }) => label === 'Movement').map(({ id }) => id),
-    ['satellites', 'flights', 'military', 'ais-live-vessels', 'traffic'],
+    ['satellites', 'military', 'traffic'],
+  );
+  assert.deepEqual(
+    order.filter(({ label }) => label === 'Essentials').map(({ id }) => id),
+    [
+      'world-theatre',
+      'world-news',
+      'crisis-alerts',
+      'flights',
+      'ais-live-vessels',
+      'cctv',
+    ],
   );
   assert.equal(order.filter(({ id }) => id === 'transit').length, 0);
   assert.equal(order.filter(({ id }) => id === 'bikeshare').length, 0);
@@ -29,15 +42,17 @@ test('camera panel exposes self-deployed cameras instead of mapped ALPR', () => 
     'utf8',
   );
   const declarations = source.slice(
-    source.indexOf('const PANEL_GROUPS ='),
+    source.indexOf('export const ESSENTIAL_LAYER_IDS'),
     source.indexOf('const PANEL_POSITIONS ='),
   );
   const order = JSON.parse(
-    runInNewContext(`${declarations}\nJSON.stringify(PANEL_ORDER)`),
+    runInNewContext(
+      `${declarations.replaceAll('export ', '')}\nJSON.stringify(PANEL_ORDER)`,
+    ),
   );
   assert.deepEqual(
     order.filter(({ label }) => label === 'Cameras').map(({ id }) => id),
-    ['cctv', 'self-deployed-cameras'],
+    ['self-deployed-cameras'],
   );
   assert.equal(
     order.some(({ id }) => id === 'alpr-cameras'),
@@ -103,4 +118,32 @@ test('partial feed controls distinguish incomplete records from stale data and o
   layer.enabled = false;
   panel._syncToggleButton(button, layer);
   assert.equal(button.textContent, 'OFF');
+});
+
+test('a full catalogue shows the essentials and anything switched on', async () => {
+  const { visiblePanelLayers, ESSENTIAL_LAYER_IDS } =
+    await import('./layerPanel.js');
+  const row = (id, enabled = false) => ({
+    id,
+    enabled,
+    showInTogglePanel: true,
+  });
+  const many = [
+    ...ESSENTIAL_LAYER_IDS.map((id) => row(id)),
+    row('africa-power', true),
+    row('africa-airports'),
+    row('satellites'),
+    row('radio'),
+    { id: 'military-awareness', showInTogglePanel: false },
+  ];
+  assert.deepEqual(
+    visiblePanelLayers(many, false).map(({ id }) => id),
+    [...ESSENTIAL_LAYER_IDS, 'africa-power'],
+  );
+  assert.equal(visiblePanelLayers(many, true).length, 10);
+  assert.equal(
+    visiblePanelLayers(many.slice(0, 4), false).length,
+    4,
+    'a short catalogue is shown whole',
+  );
 });

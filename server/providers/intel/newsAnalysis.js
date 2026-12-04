@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { countriesInText, countryByCode } from './gazetteer.js';
+import { countriesInText, countryByCode } from '../../../src/data/gazetteer.js';
 
 export const NEWS_CATEGORIES = Object.freeze([
   'conflict',
@@ -442,7 +442,8 @@ export function analyzeNews(items, { now = Date.now(), limit = 400 } = {}) {
       category: lead.category,
     });
     const severity = severityOf({ title: lead.title, summary });
-    let countries = countriesInText(lead.title);
+    const titleCountries = countriesInText(lead.title);
+    let countries = titleCountries;
     if (!countries.length) countries = countriesInText(summary).slice(0, 2);
     if (!countries.length) {
       const home = cluster.find((item) => item.home)?.home;
@@ -501,6 +502,9 @@ export function analyzeNews(items, { now = Date.now(), limit = 400 } = {}) {
       africa,
       eastAfrica,
       countries: countries
+        .slice(0, 4)
+        .map(({ iso2, name }) => ({ iso2, name })),
+      titleCountries: titleCountries
         .slice(0, 4)
         .map(({ iso2, name }) => ({ iso2, name })),
       place: place

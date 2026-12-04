@@ -2,6 +2,7 @@ import { fetchJson, fetchText } from './fetch.js';
 import { LIVE_CHANNELS, NEWS_SOURCES, X_ACCOUNTS } from './newsSources.js';
 import { analyzeNews, hotspotsFrom, trendsFrom } from './newsAnalysis.js';
 import { parseFeed } from './rss.js';
+import { buildTheatre } from './theatre.js';
 
 const X_REFRESH_MS = 15 * 60_000;
 /** Google News throttles frequent readers, so its feeds refresh less often. */
@@ -150,6 +151,7 @@ export function createNewsReader({
     return {
       stories,
       hotspots: hotspotsFrom(stories),
+      theatre: buildTheatre(stories, { now: at }),
       trends: trendsFrom(stories, { now: at }),
       categories,
       channels: LIVE_CHANNELS,

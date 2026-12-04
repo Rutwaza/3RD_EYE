@@ -1,5 +1,5 @@
 import { fetchJson } from './fetch.js';
-import { countriesInText, countryByCode } from './gazetteer.js';
+import { countriesInText, countryByCode } from '../../../src/data/gazetteer.js';
 
 const CURRENCY_HOME = {
   USD: 'US',

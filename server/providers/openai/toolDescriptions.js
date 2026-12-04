@@ -82,7 +82,7 @@ export const ACTION_DESCRIPTIONS = {
       properties: {
         layerId: {
           description:
-            'Common-name mapping for the non-obvious ids: space mission(s) → rocket-launches; fires/wildfires/active fires → local-firms (NASA FIRMS); ships/vessels/boats → ais-live-vessels; undersea/submarine cables → telegeography-submarine-cables; datacenters → local-datacenters; dams → local-dams; street traffic/congestion → traffic; traffic cameras → cctv; internet radio/stations → radio; self-deployed/ESP32 cameras → self-deployed-cameras; headlines/news on the map → world-news; hospitals/border posts/ports/mines in East Africa → africa-facilities; weather/air quality → africa-environment; refugees/displacement → africa-displacement.',
+            'Common-name mapping for the non-obvious ids: space mission(s) → rocket-launches; fires/wildfires/active fires → local-firms (NASA FIRMS); ships/vessels/boats → ais-live-vessels; undersea/submarine cables → telegeography-submarine-cables; datacenters → local-datacenters; dams → local-dams; street traffic/congestion → traffic; traffic cameras → cctv; internet radio/stations → radio; self-deployed/ESP32 cameras → self-deployed-cameras; conflicts/tensions between countries, country glow, the world pulse → world-theatre; headline pins per country → world-news; hospitals/border posts/ports/mines in East Africa → africa-facilities; weather/air quality → africa-environment; refugees/displacement → africa-displacement.',
           $position: 1,
         },
       },
@@ -206,6 +206,36 @@ export const ACTION_DESCRIPTIONS = {
       },
     },
   },
+  set_globe_lens: {
+    description:
+      'Switch the globe lens: politics (wars, military, intelligence, governance), tech (AI race, big tech, cybersecurity, discoveries), economy (currencies, banks, bankruptcies, growing or shrinking economies) or all. It recolours the country glow, conflict arcs and event pins, filters the World Desk, and turns the conflicts layer on.',
+    $position: 1,
+  },
+  set_workspace: {
+    description:
+      'Switch the main view: globe, desk (the World Desk news workspace) or africa (fly to East Africa and switch on the core Africa layers).',
+    $position: 1,
+  },
+  control_world_desk: {
+    description:
+      'Adjust the World Desk news workspace: open or close it, choose the region, show only some desks, set the time window and lowest priority, search, add or remove a watchlist term, and switch alerts. Pass only what the user asked to change.',
+    $position: 1,
+  },
+  get_world_situation: {
+    description:
+      'Read the current state of the world from the World Desk: leading conflicts between countries, hotspots and top stories, for a lens and optionally one country. Use it to answer "what is happening", "what is trending", "what is going on in Kenya". Answer only from the result and name the sources; say that country pairs are inferred from news coverage.',
+    $position: 1,
+  },
+  focus_on_conflict: {
+    description:
+      'Fly to the tension between two countries (or the news about one country) and open its detail card. Use for "show me the conflict between Russia and Ukraine" or "what is happening between Rwanda and DRC".',
+    $position: 1,
+  },
+  control_face_map: {
+    description:
+      'Face Map on the operator’s own cameras: open the panel, start analysis on a named self-deployed camera or "webcam", stop it, or read its status. Results are candidates for human review, never identifications.',
+    $position: 1,
+  },
   set_map_stack: {
     description:
       'Switch the basemap/imagery stack (NOT the satellites data layer and NOT a visual style filter).',
@@ -214,7 +244,7 @@ export const ACTION_DESCRIPTIONS = {
       properties: {
         stack: {
           description:
-            'photoreal = Google 3D. Use bing-aerial only when the user explicitly says "Bing aerial" — "satellite(s)" never means a basemap; only the explicit phrase "Esri" / "Esri imagery" means esri-imagery.',
+            'photoreal = Google 3D; google-roadmap = Google Maps road map. "Satellite(s)" never means a basemap; only the explicit phrase "Esri" / "Esri imagery" means esri-imagery.',
           $position: 2,
         },
       },

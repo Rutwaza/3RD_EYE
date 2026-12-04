@@ -34,6 +34,7 @@ import { unavailablePlaceSearch } from '../search/placeSearch.js';
 import * as defaultAnnotationResolver from '../annotations/annotationResolver.js';
 import { normalizeRadioCountryInput } from '../data/radioCountry.js';
 import { TR3B_CLASS } from '../data/tr3bRegistry.js';
+import { THIRD_EYE_TOOL_NAMES, runThirdEyeAction } from './thirdEyeActions.js';
 
 const ALLOWED_STYLES = new Set([
   'normal',
@@ -186,6 +187,10 @@ const LAYER_ALIASES = new Map([
   ['aircraft', 'flights'],
   ['military', 'military'],
   ['military flights', 'military'],
+  ['conflicts', 'world-theatre'],
+  ['conflict map', 'world-theatre'],
+  ['world pulse', 'world-theatre'],
+  ['theatre', 'world-theatre'],
   ['world news', 'world-news'],
   ['news', 'world-news'],
   ['headlines', 'world-news'],
@@ -354,6 +359,9 @@ export function createGevActionRunner({
     const current = () =>
       !runOptions.signal?.aborted &&
       (typeof runOptions.isCurrent !== 'function' || runOptions.isCurrent());
+
+    if (THIRD_EYE_TOOL_NAMES.has(name))
+      return runThirdEyeAction(name, args, { styleManager, dataManager });
 
     // Navigation tools interrupt any continuous camera motion (spec §1.1) —
     // checked FIRST because each handler returns.
@@ -2798,9 +2806,16 @@ function normalizeCockpitAction(value) {
 }
 
 function focusDataLayerRow(layerId) {
-  const row = document.querySelector(
-    `#data-toggles [data-layer-id="${CSS.escape(layerId)}"]`,
+  const selector = `#data-toggles [data-layer-id="${CSS.escape(layerId)}"]`;
+  let row = document.querySelector(selector);
+  // A layer outside the essentials is behind ALL LAYERS.
+  const more = document.querySelector(
+    '#data-toggles .data-layers-more[aria-expanded="false"]',
   );
+  if (!row && more) {
+    more.click();
+    row = document.querySelector(selector);
+  }
   if (!row) return null;
   row.scrollIntoView({ block: 'center', behavior: 'smooth' });
   row.classList.remove('gev-voice-focus');

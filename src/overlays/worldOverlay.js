@@ -95,6 +95,7 @@ export const WORLD_OVERLAY_OCCLUDER_SELECTORS = Object.freeze([
   '#title-bar',
   '#command-bar',
   '#live-wire',
+  '#lens-bar',
   '#top-center-actions',
   '#traffic-sync-chip',
   '#cctv-sync-chip',

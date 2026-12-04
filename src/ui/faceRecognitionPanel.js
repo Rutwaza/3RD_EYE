@@ -501,6 +501,56 @@ export class FaceRecognitionPanel {
     }
   }
 
+  /** Start on a camera named by voice: a camera name, or "webcam". */
+  async startWith(name = '') {
+    const wanted = String(name || '')
+      .trim()
+      .toLowerCase();
+    const cameras = this.cameraStore?.list?.() || [];
+    const camera =
+      !wanted || /web ?cam|this computer|laptop|my camera/.test(wanted)
+        ? wanted || !cameras.length
+          ? { id: WEBCAM_ID }
+          : cameras[0]
+        : cameras.find(({ name: label }) =>
+            label.toLowerCase().includes(wanted),
+          );
+    if (!camera) return { ok: false, error: `No camera is called "${name}"` };
+    if (this.running) await this.stop('Switching camera');
+    this._renderCameras();
+    if (this._faceRecognitionCamera)
+      this._faceRecognitionCamera.value = camera.id;
+    await this.start();
+    return this.running
+      ? { ok: true }
+      : {
+          ok: false,
+          error: this._faceRecognitionStatus?.textContent || 'Could not start',
+        };
+  }
+
+  /** A plain summary for voice: what is running and who is in view. */
+  getStatus() {
+    const people = this._lastPeople || [];
+    return {
+      ok: true,
+      running: this.running,
+      camera: this.running ? this.activeCameraName : null,
+      people: people.length,
+      faces: people.filter(({ face }) => face).length,
+      candidates: people
+        .filter(({ decision }) => decision.state === 'candidate')
+        .map(({ decision }) => ({
+          name: decision.name,
+          category: decision.category,
+          score: decision.similarityPct,
+          frames: decision.votes,
+        })),
+      note: 'Candidates are model similarity for a person to review, not identifications.',
+      status: this._faceRecognitionStatus?.textContent || '',
+    };
+  }
+
   /** The current frame and its size, or null while nothing has arrived. */
   _readFrame() {
     if (this._webcam) {
@@ -633,6 +683,7 @@ export class FaceRecognitionPanel {
   }
 
   _renderPeopleInFrame(people) {
+    this._lastPeople = people;
     if (this._faceRecognitionCounts) {
       const faces = people.filter(({ face }) => face).length;
       const candidates = people.filter(

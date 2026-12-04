@@ -19,6 +19,7 @@ import { createInfrastructureLayers } from '../data/infrastructure.js';
 import { localGeoJsonServices } from './localGeojsonServices.js';
 import { createBhoteKoshiEventLayer } from '../data/bhoteKoshiEvent.js';
 import { createBhoteKoshiLocatorLayer } from '../data/bhoteKoshiLocator.js';
+import { createTheatreLayer } from '../layers/theatre/index.js';
 import { createIntelLayers } from '../layers/intel/index.js';
 import { createSelfDeployedCamerasLayer } from '../layers/selfDeployedCameras/index.js';
 
@@ -133,6 +134,7 @@ export function createApplicationCatalog({
           source: 'NASA FIRMS · LIVE',
           feed: sources.firms,
         }),
+        createTheatreLayer(),
         ...createIntelLayers({ source: sources.intel }),
       ],
       metadata,

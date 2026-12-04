@@ -1,3 +1,5 @@
+import { THIRD_EYE_ACTION_SCHEMAS } from './thirdEyeSchemas.js';
+
 // Canonical action arguments. Descriptive wording is supplied separately.
 const schemas = [
   {
@@ -137,6 +139,7 @@ const schemas = [
             'telegeography-submarine-cables',
             'local-firms',
             'self-deployed-cameras',
+            'world-theatre',
             'world-news',
             'crisis-alerts',
             'health-outbreaks',
@@ -180,6 +183,7 @@ const schemas = [
             'telegeography-submarine-cables',
             'local-firms',
             'self-deployed-cameras',
+            'world-theatre',
             'world-news',
             'crisis-alerts',
             'health-outbreaks',
@@ -882,6 +886,7 @@ const schemas = [
       },
     },
   },
+  ...structuredClone(THIRD_EYE_ACTION_SCHEMAS),
 ];
 
 function freeze(value) {

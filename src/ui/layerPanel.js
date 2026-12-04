@@ -13,10 +13,37 @@ const FEED_STATE_LABELS = Object.freeze({
 });
 
 // Presentation order is independent of catalog registration and startup order.
+/**
+ * The short list. Everything else waits behind ALL LAYERS, and a layer that is
+ * switched on always stays in view so it can be switched off again.
+ */
+export const ESSENTIAL_LAYER_IDS = Object.freeze([
+  'world-theatre',
+  'world-news',
+  'crisis-alerts',
+  'flights',
+  'ais-live-vessels',
+  'cctv',
+]);
+const ESSENTIALS = new Set(ESSENTIAL_LAYER_IDS);
+/** Below this many rows the whole list fits, so nothing is tucked away. */
+const SHORT_LIST_FROM = 10;
+
+/** Which rows the panel shows. Exported for tests. */
+export function visiblePanelLayers(layers, showAll) {
+  const rows = layers.filter((layer) => layer.showInTogglePanel);
+  if (showAll || rows.length < SHORT_LIST_FROM) return rows;
+  return rows.filter((layer) => ESSENTIALS.has(layer.id) || layer.enabled);
+}
+
 const PANEL_GROUPS = [
   {
+    label: 'Essentials',
+    ids: [...ESSENTIAL_LAYER_IDS],
+  },
+  {
     label: 'World pulse',
-    ids: ['world-news', 'crisis-alerts', 'health-outbreaks'],
+    ids: ['health-outbreaks'],
   },
   {
     label: 'Africa',
@@ -34,11 +61,11 @@ const PANEL_GROUPS = [
   },
   {
     label: 'Movement',
-    ids: ['satellites', 'flights', 'military', 'ais-live-vessels', 'traffic'],
+    ids: ['satellites', 'military', 'traffic'],
   },
   {
     label: 'Cameras',
-    ids: ['cctv', 'self-deployed-cameras'],
+    ids: ['self-deployed-cameras'],
   },
   {
     label: 'Infrastructure',
@@ -70,6 +97,10 @@ const PANEL_LABELS = {
   'self-deployed-cameras': 'Self deployed cameras',
   'local-datacenters': 'Data Centers',
   'local-firms': 'Active Fires',
+  'world-theatre': 'Conflicts and pulse',
+  'world-news': 'News hotspots',
+  'crisis-alerts': 'Disasters',
+  flights: 'Flights',
 };
 
 function panelLabel(layer) {
@@ -119,6 +150,7 @@ export class LayerPanel {
     this._generation = 0;
     this._removers = [];
     this._destroyed = false;
+    this._showAll = false;
   }
   mount(container) {
     if (this._destroyed) return;
@@ -154,8 +186,7 @@ export class LayerPanel {
           (PANEL_POSITIONS.get(b.id) ?? PANEL_ORDER.length),
       );
     let previousGroup = '';
-    for (const layer of layers) {
-      if (!layer.showInTogglePanel) continue;
+    for (const layer of visiblePanelLayers(layers, this._showAll)) {
       const group =
         PANEL_ORDER[PANEL_POSITIONS.get(layer.id)]?.label ?? 'Other layers';
       if (group && group !== previousGroup) {
@@ -279,6 +310,26 @@ export class LayerPanel {
 
       this._toggleContainer.appendChild(row);
     }
+    const hidden =
+      visiblePanelLayers(layers, true).length -
+      visiblePanelLayers(layers, false).length;
+    if (hidden > 0 || this._showAll) {
+      const more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'data-layers-more';
+      more.setAttribute('aria-expanded', String(this._showAll));
+      more.textContent = this._showAll
+        ? 'SHOW ESSENTIALS ONLY'
+        : `ALL LAYERS · ${hidden} MORE`;
+      this._bind(more, 'click', () => this.setShowAll(!this._showAll));
+      this._toggleContainer.appendChild(more);
+    }
+  }
+
+  /** Show every layer, or only the essentials and the ones switched on. */
+  setShowAll(showAll) {
+    this._showAll = Boolean(showAll);
+    this._renderToggles();
   }
 
   /** Qualify a loaded count when it does not mean items currently on screen. */

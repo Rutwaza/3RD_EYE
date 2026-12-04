@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createIntelMiddleware } from './intel.js';
 import { createCachedFeed } from './intel/fetch.js';
-import { countriesInText } from './intel/gazetteer.js';
+import { countriesInText } from '../../src/data/gazetteer.js';
 import { parseFeed, plainText, safeHttpUrl } from './intel/rss.js';
 import { createNewsReader } from './intel/news.js';
 import {
