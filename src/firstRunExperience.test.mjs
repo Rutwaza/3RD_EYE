@@ -661,10 +661,10 @@ test('the voice TOOL SCHEMA matches the pinned release — the mission mapping i
   // ordering while allowing source formatting. Derived from the unchanged
   // release schema before formatting (the previous source-byte pin passed).
   const block = JSON.stringify(GEV_REALTIME_TOOLS);
-  assert.equal(block.length, 30294, 'serialized tool schema length drifted');
+  assert.equal(block.length, 32115, 'serialized tool schema length drifted');
   assert.equal(
     crypto.createHash('sha256').update(block).digest('hex'),
-    '0a13c866c0dd68a7c744f4442779ddf28508dc04b20c6a71801e39c13e7d0e49',
+    'ae6e9e1ed00a28b4ada7c7d0268afe7236ccd92199d0df3317b498bc1a1824cb',
     'the first-run missions must ride EXISTING tools: no schema edit, no cache bust',
   );
   const instructions = fs.readFileSync(new URL('../server/providers/openai/instructions.js', import.meta.url), 'utf8');

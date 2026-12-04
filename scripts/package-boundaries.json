@@ -1731,7 +1731,9 @@
       "src/voice/thirdEyeSchemas.js",
       "src/voice/thirdEyeActions.js",
       "src/ui/lens.js",
-      "src/layers/theatre/index.js"
+      "src/layers/theatre/index.js",
+      "src/data/gazetteer.js",
+      "src/ui/news/situation.js"
     ],
     "external": [
       "@mapbox/vector-tile",

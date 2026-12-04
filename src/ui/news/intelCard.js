@@ -12,9 +12,16 @@ const TREND = { rising: '▲ RISING', cooling: '▼ COOLING', steady: '• STEAD
 
 /** The details of one map record or story, shown over the globe. */
 export class IntelCard {
-  constructor({ root, onFly, onOpenDesk, onRead, findStory = () => null }) {
+  constructor({
+    root,
+    onFly,
+    onOpenDesk,
+    onRead,
+    onDossier = () => {},
+    findStory = () => null,
+  }) {
     this.root = root;
-    this.actions = { onFly, onOpenDesk, onRead };
+    this.actions = { onFly, onOpenDesk, onRead, onDossier };
     this.findStory = findStory;
   }
 
@@ -54,6 +61,13 @@ export class IntelCard {
         el(
           'div',
           { class: 'story-actions' },
+          el('button', {
+            type: 'button',
+            class: 'primary',
+            text: 'OPEN DOSSIER',
+            onClick: () =>
+              this.actions.onDossier(relation.a.iso2, relation.b.iso2),
+          }),
           el('button', {
             type: 'button',
             text: relation.a.name.toUpperCase(),
@@ -113,6 +127,16 @@ export class IntelCard {
             ),
           ),
         this._storyList(stories.slice(0, 8)),
+        el(
+          'div',
+          { class: 'story-actions' },
+          el('button', {
+            type: 'button',
+            class: 'primary',
+            text: 'OPEN DOSSIER',
+            onClick: () => this.actions.onDossier(country.iso2),
+          }),
+        ),
       ],
     );
   }

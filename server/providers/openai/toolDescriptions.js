@@ -236,6 +236,21 @@ export const ACTION_DESCRIPTIONS = {
       'Face Map on the operator’s own cameras: open the panel, start analysis on a named self-deployed camera or "webcam", stop it, or read its status. Results are candidates for human review, never identifications.',
     $position: 1,
   },
+  open_dossier: {
+    description:
+      'Open (or close) the Dossier on one country or a pair of countries: a brief from headline extracts, a timeline, how each side’s own national press tells it, and news videos. With no country named it reuses the open dossier. Use for "open the dossier on Russia and Ukraine", "brief me on Sudan", "how does China’s press cover Taiwan". Answer only from the result; foreign headlines are in their own language.',
+    $position: 1,
+  },
+  control_news_video: {
+    description:
+      'Play a news video from the open Dossier, pinned to its place on the globe (number 1 is the first video), or stop the playing video. Use for "play the first video", "play video 3", "stop the video". A dossier must be open first.',
+    $position: 1,
+  },
+  follow_topic: {
+    description:
+      'Follow or unfollow a country or a pair of countries, or list what is followed. A followed subject raises an alert when a new critical story lands or its coverage jumps. With no country named it uses the open dossier. Use for "follow this", "alert me if Iran and Israel escalate", "stop following Sudan", "what am I following".',
+    $position: 1,
+  },
   set_map_stack: {
     description:
       'Switch the basemap/imagery stack (NOT the satellites data layer and NOT a visual style filter).',

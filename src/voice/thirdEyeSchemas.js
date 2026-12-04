@@ -91,4 +91,41 @@ export const THIRD_EYE_ACTION_SCHEMAS = Object.freeze([
       required: ['action'],
     },
   },
+  {
+    name: 'open_dossier',
+    parameters: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        action: { type: 'string', enum: ['open', 'close'] },
+        countryA: { type: 'string', maxLength: 60 },
+        countryB: { type: 'string', maxLength: 60 },
+      },
+    },
+  },
+  {
+    name: 'control_news_video',
+    parameters: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        action: { type: 'string', enum: ['play', 'stop'] },
+        index: { type: 'number', minimum: 1, maximum: 8 },
+      },
+      required: ['action'],
+    },
+  },
+  {
+    name: 'follow_topic',
+    parameters: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        action: { type: 'string', enum: ['follow', 'unfollow', 'list'] },
+        countryA: { type: 'string', maxLength: 60 },
+        countryB: { type: 'string', maxLength: 60 },
+      },
+      required: ['action'],
+    },
+  },
 ]);

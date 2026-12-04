@@ -881,6 +881,40 @@ export class WorldDesk {
     setTimeout(() => card.remove(), 20_000);
   }
 
+  /** A followed subject escalated: say which and why, open its dossier. */
+  showFollowAlert(alert, onOpen) {
+    const stack = $('desk-alerts-stack');
+    const card = el(
+      'div',
+      {
+        class: 'desk-alert bento follow-alert',
+        dataset: { level: 'critical' },
+      },
+      el('span', { class: 'lead-tag', text: `FOLLOWING · ${alert.label}` }),
+      el('button', {
+        type: 'button',
+        class: 'desk-alert-title',
+        text: alert.story
+          ? `${alert.reason}: ${alert.story.title}`
+          : alert.reason,
+        onClick: () => {
+          card.remove();
+          onOpen(alert);
+        },
+      }),
+      el('button', {
+        type: 'button',
+        class: 'desk-alert-close',
+        text: '×',
+        'aria-label': 'Dismiss alert',
+        onClick: () => card.remove(),
+      }),
+    );
+    stack.append(card);
+    while (stack.children.length > 4) stack.firstChild.remove();
+    setTimeout(() => card.remove(), 30_000);
+  }
+
   destroy() {
     clearInterval(this.clock);
     this.unsubscribe();

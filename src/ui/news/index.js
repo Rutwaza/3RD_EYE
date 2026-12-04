@@ -11,8 +11,11 @@ import {
 import { CATEGORY_IDS } from './deskModel.js';
 import { setThirdEyeControl } from './control.js';
 import { createDeskStore } from './deskStore.js';
+import { Dossier, dossierKey } from './dossier.js';
+import { checkFollows, loadFollows, measure, saveFollows } from './follows.js';
 import { IntelCard } from './intelCard.js';
 import { findRelation, summarizeSituation } from './situation.js';
+import { VideoPin } from './videoPin.js';
 import { WorldDesk } from './worldDesk.js';
 
 /** Layers the Africa workspace turns on; everything else stays as it was. */
@@ -70,8 +73,71 @@ export function mountWorldDesk({ viewer, styleManager, dataManager }) {
     onFly: (place) => fly(place.lat, place.lon, 900_000),
     onOpenDesk: () => desk.setOpen(true),
     onRead: (id) => store.markRead(id),
+    onDossier: (a, b) => void openDossier(a, b),
     findStory: (id) =>
       store.state.news?.stories.find((story) => story.id === id) || null,
+  });
+
+  // Followed countries and pairs, checked against every news refresh.
+  let follows = loadFollows();
+  const isFollowing = (key) => follows.some((row) => row.key === key);
+  function setFollow(subject, label, on) {
+    const key = subject.key || dossierKey(subject.a, subject.b);
+    follows = follows.filter((row) => row.key !== key);
+    if (on) follows.unshift({ key, label, ...measure(store.state.news, key) });
+    saveFollows(follows);
+    return { ok: true, following: on, subject: label, key };
+  }
+
+  const videoPin = new VideoPin({
+    viewer,
+    root: document.getElementById('video-pin'),
+  });
+
+  function playVideo(video, data) {
+    const named = new Set(video.countries?.map(({ iso2 }) => iso2) || []);
+    const place =
+      [data?.a, data?.b].find((c) => c && named.has(c.iso2)) || data?.a;
+    return videoPin.play(video, place);
+  }
+
+  const dossier = new Dossier({
+    root: document.getElementById('dossier'),
+    actions: {
+      isFollowing,
+      toggleFollow: (subject, label) =>
+        setFollow(subject, label, !isFollowing(subject.key)),
+      playVideo,
+      showOnGlobe(data) {
+        if (!data) return;
+        void enable('world-theatre');
+        if (data.b)
+          fly(
+            (data.a.lat + data.b.lat) / 2,
+            (data.a.lon + data.b.lon) / 2,
+            6_000_000,
+          );
+        else fly(data.a.lat, data.a.lon, 3_000_000);
+      },
+    },
+  });
+
+  async function openDossier(a, b = '') {
+    card.hide();
+    if (desk.open) desk.setOpen(false);
+    return dossier.show(a, b);
+  }
+
+  const removeFollowWatch = store.subscribe(({ reason }) => {
+    if (reason !== 'news' || !follows.length || !store.state.news) return;
+    const result = checkFollows(follows, store.state.news);
+    follows = result.rows;
+    saveFollows(follows);
+    for (const alert of result.alerts)
+      desk.showFollowAlert(alert, ({ key }) => {
+        const [a, b] = key.split('-');
+        void openDossier(a, b);
+      });
   });
 
   const scopeButton = document.getElementById('scope-toggle');
@@ -227,6 +293,43 @@ export function mountWorldDesk({ viewer, styleManager, dataManager }) {
       };
     },
     theatre,
+    dossier: {
+      open: (a, b) => openDossier(a, b),
+      close: () => dossier.close(),
+      isOpen: () => dossier.open,
+      current: () => dossier.data || null,
+    },
+    video: {
+      play: (video, place) => videoPin.play(video, place),
+      playFromDossier(index = 0) {
+        const data = dossier.open ? dossier.data : null;
+        const video = data?.videos?.[index];
+        if (!video)
+          return {
+            ok: false,
+            error: data
+              ? 'This dossier has no video at that position.'
+              : 'Open a dossier first; videos come from it.',
+          };
+        return playVideo(video, data);
+      },
+      stop: () => {
+        const was = videoPin.playing;
+        videoPin.stop();
+        return { ok: true, stopped: was };
+      },
+      isPlaying: () => videoPin.playing,
+    },
+    follows: {
+      list: () =>
+        follows.map(({ key, label, count }) => ({
+          key,
+          label,
+          stories: count,
+        })),
+      set: (a, b, on, label) => setFollow({ a, b }, label, on),
+      isFollowing: (a, b) => isFollowing(dossierKey(a, b)),
+    },
   });
 
   return () => {
@@ -234,6 +337,9 @@ export function mountWorldDesk({ viewer, styleManager, dataManager }) {
     window.removeEventListener(THEATRE_SELECTED_EVENT, onTheatre);
     removeLens();
     removeControl();
+    removeFollowWatch();
+    videoPin.stop();
+    dossier.close();
     observer.disconnect();
     desk.destroy();
     card.hide();

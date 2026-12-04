@@ -137,3 +137,90 @@ test('countries are found from spoken names', () => {
     1,
   );
 });
+
+test('dossier, video and follow tools speak to the open dossier', async (t) => {
+  let open = null;
+  const follows = [];
+  const played = [];
+  t.after(
+    setThirdEyeControl({
+      dossier: {
+        async open(a, b) {
+          open = {
+            subject: b ? `${a} ↔ ${b}` : a,
+            a: { iso2: a, name: a === 'RU' ? 'Russia' : a },
+            b: b ? { iso2: b, name: 'Ukraine' } : null,
+            relation: null,
+            brief: ['One', 'Two', 'Three', 'Four'],
+            sides: [
+              { country: 'Russia', status: 'live', items: [{ title: 'A' }] },
+            ],
+            videos: [{ title: 'Clip', channel: 'DW News' }],
+          };
+          return open;
+        },
+        close: () => (open = null),
+        isOpen: () => Boolean(open),
+        current: () => open,
+      },
+      video: {
+        playFromDossier(index) {
+          if (!open) return { ok: false, error: 'Open a dossier first' };
+          played.push(index);
+          return { ok: true, title: open.videos[index]?.title };
+        },
+        stop: () => ({ ok: true, stopped: true }),
+      },
+      follows: {
+        list: () => follows.map((label) => ({ label })),
+        set(a, b, on, label) {
+          if (on) follows.push(label);
+          return { ok: true, following: on, subject: label };
+        },
+      },
+    }),
+  );
+
+  const none = await runThirdEyeAction('control_news_video', {
+    action: 'play',
+  });
+  assert.equal(none.ok, false);
+  const unknown = await runThirdEyeAction('open_dossier', {
+    countryA: 'Atlantis',
+  });
+  assert.equal(unknown.ok, false);
+
+  const dossier = await runThirdEyeAction('open_dossier', {
+    countryA: 'Russia',
+    countryB: 'Ukraine',
+  });
+  assert.equal(dossier.ok, true);
+  assert.equal(dossier.subject, 'RU ↔ UA');
+  assert.equal(dossier.brief.length, 3);
+  assert.deepEqual(dossier.videos, [
+    { number: 1, title: 'Clip', channel: 'DW News' },
+  ]);
+
+  const video = await runThirdEyeAction('control_news_video', {
+    action: 'play',
+    index: 1,
+  });
+  assert.equal(video.title, 'Clip');
+  assert.deepEqual(played, [0]);
+
+  // "Follow this" uses the open dossier.
+  const follow = await runThirdEyeAction('follow_topic', { action: 'follow' });
+  assert.equal(follow.subject, 'Russia ↔ Ukraine');
+  assert.deepEqual(
+    (await runThirdEyeAction('follow_topic', { action: 'list' })).following,
+    [{ label: 'Russia ↔ Ukraine' }],
+  );
+
+  const closed = await runThirdEyeAction('open_dossier', { action: 'close' });
+  assert.equal(closed.open, false);
+  assert.equal(
+    (await runThirdEyeAction('follow_topic', { action: 'follow' })).ok,
+    false,
+    'with no dossier open, a country must be named',
+  );
+});
