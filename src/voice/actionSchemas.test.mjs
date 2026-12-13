@@ -21,7 +21,7 @@ test('the complete Realtime tool payload retains its pre-extraction contract and
     .digest('hex');
   assert.equal(
     digest,
-    '956381c3456d3644ed7c9cda72910dc68a34d9191e0b3e414ee200c348245214',
+    '2b93ebd4f9df9f16d8df54965ac1166a939c5f3a87638134b29a4a9347270498',
   );
 });
 

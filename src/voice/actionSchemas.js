@@ -1,3 +1,5 @@
+import { THIRD_EYE_ACTION_SCHEMAS } from './thirdEyeSchemas.js';
+
 // Canonical action arguments. Descriptive wording is supplied separately.
 const schemas = [
   {
@@ -131,13 +133,25 @@ const schemas = [
             'traffic',
             'cctv',
             'radio',
-            'bikeshare',
             'ais-live-vessels',
             'local-datacenters',
             'local-dams',
             'telegeography-submarine-cables',
             'local-firms',
-            'alpr-cameras',
+            'self-deployed-cameras',
+            'world-theatre',
+            'world-news',
+            'crisis-alerts',
+            'health-outbreaks',
+            'africa-facilities',
+            'africa-airports',
+            'africa-power',
+            'africa-environment',
+            'africa-rivers',
+            'africa-seismic',
+            'africa-volcanoes',
+            'africa-economy',
+            'africa-displacement',
           ],
         },
         enabled: {
@@ -163,13 +177,25 @@ const schemas = [
             'traffic',
             'cctv',
             'radio',
-            'bikeshare',
             'ais-live-vessels',
             'local-datacenters',
             'local-dams',
             'telegeography-submarine-cables',
             'local-firms',
-            'alpr-cameras',
+            'self-deployed-cameras',
+            'world-theatre',
+            'world-news',
+            'crisis-alerts',
+            'health-outbreaks',
+            'africa-facilities',
+            'africa-airports',
+            'africa-power',
+            'africa-environment',
+            'africa-rivers',
+            'africa-seismic',
+            'africa-volcanoes',
+            'africa-economy',
+            'africa-displacement',
           ],
         },
       },
@@ -348,7 +374,7 @@ const schemas = [
           type: 'string',
           enum: [
             'photoreal',
-            'bing-aerial',
+            'google-roadmap',
             'bing-labels',
             'esri-imagery',
             'osm',
@@ -860,6 +886,7 @@ const schemas = [
       },
     },
   },
+  ...structuredClone(THIRD_EYE_ACTION_SCHEMAS),
 ];
 
 function freeze(value) {
